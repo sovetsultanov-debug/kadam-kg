@@ -178,3 +178,17 @@ revoke execute on function public.handle_new_user() from public, anon, authentic
 revoke execute on function public.protect_role() from public, anon, authenticated;
 revoke execute on function public.my_role() from public, anon;
 grant execute on function public.my_role() to authenticated;
+
+-- 5. СКОЛЬКО МЕСТ ЗАНЯТО ------------------------------------
+-- Заявки скрыты RLS, поэтому считаем через security definer: наружу уходит только число.
+create function public.taken_spots(e public.events)
+returns int
+language sql stable
+security definer set search_path = ''
+as $$
+  select count(*)::int from public.applications a
+  where a.event_id = e.id and a.status <> 'rejected'
+$$;
+
+revoke execute on function public.taken_spots(public.events) from public;
+grant execute on function public.taken_spots(public.events) to anon, authenticated;

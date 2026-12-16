@@ -18,7 +18,19 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ru" className={`${inter.variable} ${jakarta.variable} dark h-full antialiased`}>
+    <html
+      lang="ru"
+      className={`${inter.variable} ${jakarta.variable} dark h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* до показа страницы: если выбрана светлая тема, убираем .dark */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );
