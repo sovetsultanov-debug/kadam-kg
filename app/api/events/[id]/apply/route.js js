@@ -1,0 +1,19 @@
+import { json, getUser } from "@/lib/api";
+
+// POST /api/events/1/apply — волонтёр записывается
+export async function POST(request, { params }) {
+  const { id } = await params;
+  const { supabase, user } = await getUser();
+  if (!user) return json({ error: "Нужно войти" }, 401);
+
+  const { data, error } = await supabase
+    .from("applications")
+    .insert({ event_id: Number(id), volunteer_id: user.id })
+    .select()
+    .single();
+
+  if (error?.code === "23505") return json({ error: "Ты уже записан" }, 409);
+  if (error?.code === "42501") return json({ error: "Записываться могут только волонтёры" }, 403);
+  if (error) return json({ error: error.message }, 400); // например «Мест больше нет»
+  return json(data, 201);
+}
