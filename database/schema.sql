@@ -192,3 +192,33 @@ $$;
 
 revoke execute on function public.taken_spots(public.events) from public;
 grant execute on function public.taken_spots(public.events) to anon, authenticated;
+
+-- 6. ПРОВЕРКА МЕСТ ПРИ ЗАПИСИ -------------------------------
+-- Нельзя записаться, если мест нет или мероприятие уже прошло.
+create function public.check_capacity()
+returns trigger
+language plpgsql
+security definer set search_path = ''
+as $$
+declare
+  ev public.events;
+  taken int;
+begin
+  select * into ev from public.events where id = new.event_id;
+  if ev.event_date < now() then
+    raise exception 'Мероприятие уже прошло';
+  end if;
+  select count(*) into taken from public.applications
+  where event_id = new.event_id and status <> 'rejected';
+  if taken >= ev.max_volunteers then
+    raise exception 'Мест больше нет';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.check_capacity() from public, anon, authenticated;
+
+create trigger applications_check_capacity
+  before insert on public.applications
+  for each row execute function public.check_capacity();

@@ -79,7 +79,7 @@ async function Catalog({ searchParams }) {
 
   return (
     <>
-            <section className="grid items-start gap-5 lg:grid-cols-[260px_1fr]">
+      <section className="flex flex-col items-center gap-5 text-center">
         <span className="flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 text-sm text-sub">
           <Sparkles size={14} className="text-brand" /> Волонтёрство по всему Кыргызстану
         </span>
@@ -119,11 +119,11 @@ async function Catalog({ searchParams }) {
         ))}
       </nav>
 
-      <section className="flex flex-wrap items-start gap-5">
-                <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-4"></div>
+      <section className="grid items-start gap-5 lg:grid-cols-[260px_1fr]">
+        <aside className="flex flex-col gap-5 rounded-3xl border border-line bg-card p-5">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">Формат</p>
-                   <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex gap-1 rounded-xl bg-soft p-1">
               {FORMATS.map((f) => (
                 <Link key={f.value} href={href(params, { format: f.value })} className={seg(format === f.value)}>
                   {f.label}
@@ -152,7 +152,7 @@ async function Catalog({ searchParams }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="font-display text-2xl font-bold">Ближайшие мероприятия</h2>
             <span className="text-sm text-muted">Найдено: {events.length}</span>
